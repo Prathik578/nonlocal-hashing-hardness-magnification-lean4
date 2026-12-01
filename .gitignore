@@ -1,0 +1,16 @@
+/.lake
+/.lake/
+.venv/
+__pycache__/
+*.pyc
+.antigravity/
+Obsidian
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz

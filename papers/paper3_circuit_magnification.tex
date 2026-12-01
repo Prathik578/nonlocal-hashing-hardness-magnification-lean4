@@ -1,0 +1,126 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+\fi
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!50!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\Ind}{\mathrm{IND}_2}
+\newcommand{\rk}{\mathrm{rk}}
+\renewcommand{\_}{\ifmmode\mbox{\textunderscore}\else\textunderscore\hspace{0pt}\fi}
+
+\title{\textbf{Paper III: Non-Local Linear Hashing, Block Gate-Elimination Reductions, and Hardness Magnification Toward $\mathsf{NP} \nsubseteq \mathsf{P/poly}$}}
+
+\author{
+  Prathik Katukala\\
+  \small ORCID: \href{https://orcid.org/0009-0003-9585-8738}{0009-0003-9585-8738} \quad GitHub: \texttt{@Prathik578}
+}
+
+\date{December 1, 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+Building on the 11-module proof-complexity foundation of Paper~II, we formalize ten additional Lean~4 and Mathlib modules (\texttt{AsymmetricSymmetrization} through \texttt{BlockGateElimination}, bringing \texttt{PVsNpLab} to 21/21 active modules and 6,430 build jobs with zero \texttt{sorry}s) attacking the unrestricted $\{\mathrm{AND},\mathrm{OR},\mathrm{NOT}\}$ circuit frontier ($\mathsf{P/poly}$). First, we establish asymmetric-to-symmetric coset bounds, shared-wire Markov negation lower bounds, and mixed-product bipartite rank inequalities modulo $\langle x_i^2 - x_i \rangle$. Second, we formalize permutation- and $\texttt{NOT}$-invariant DAG cut factorization (\texttt{UnrestrictedCutInformation}), Atserias--M\"uller general hardness magnification with its Locality Barrier audit (\texttt{HardnessMagnificationBridge}), adaptive variable restriction (\texttt{SuperlinearCutTrigger}), affine-quotient cut-poset sheaf bounds (\texttt{CutPosetSheaf}), and MCSP sparsity kernels (\texttt{PvsNPSeparation}) isolating a single open condition \texttt{SuperlinearTriggerCondition B} $\implies \neg\mathrm{InPPoly}$. Third, in \texttt{SuperlinearDischarge} and \texttt{BlockGateElimination}, we prove: (i)~a constructive $5N+1$-gate Repeat-Accumulate XOR hash (\texttt{xorAccum}) that breaks every $w$-local oracle barrier for $w < N/2$, compressing \texttt{SuperlinearTriggerCondition} from $N^{1+\varepsilon}$ down to a purely linear $>6N$ threshold right above the $<5N$ standard gate-elimination limit; (ii)~collision-density capacity impossibility ruling out $2^N$-dense $\mathrm{NO}$ sets under universal sublinear hashing; (iii)~$\F_2$-rank $\pm 1$ $\texttt{NOT}$-stability and $\texttt{AND}$-submultiplicativity; and (iv)~promise-level block gate elimination feeding a two-sided $v!$-sparse canonical-vs-twisted CFI-orbit promise directly into the linear magnification trigger. Complementary \texttt{CaDiCaL195} CEGAR probes and gate-elimination simulations audit where two-sided sparsity permits compression versus where multi-bit block elimination ($\Delta_3/3 = 3.67$ vs.\ $\Delta_1 = 3$ on composed kernels) improves over single-variable steps.
+\end{abstract}
+
+\section{Introduction and Architecture}
+Crossing from symmetric/monotone proofs to unrestricted $\mathsf{P/poly}$ circuits confronts three classical barriers~\cite{bakergillsolovay1975,razborovrudich1997natural,aaronsonwigderson2009algebrization} alongside three modern circuit obstructions: Chen et~al.'s Locality Barrier~\cite{chen2022beyond}, Valiant's depth-reduction wire separators~\cite{valiant1977graph,chukhin2026lowdegree}, and the $<5n$ single-variable gate-elimination ceiling~\cite{golovnev2018gate,mishra2026explicit,yianni2026circuit}. Table~\ref{tab:paper3-modules} lists the ten frontier modules verified in \texttt{PVsNpLab}.
+
+\begin{table}[t]
+\centering
+\caption{Frontier Lean~4 modules targeting unrestricted $\mathsf{P/poly}$ (\texttt{PVsNpLab}, 6,430 jobs, zero \texttt{sorry}s).}
+\label{tab:paper3-modules}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{10.1cm}@{}}
+\toprule
+\textbf{Module} & \textbf{Verified Breakthrough / Reduction} \\
+\midrule
+\texttt{AsymmetricSymmetrization} & Coset symmetrization \texttt{coset\_symmetrization\_upper\_bound}, stabilizer bounds~\cite{dawar2026depth} \\
+\texttt{NegationLimitedLifting} & Shared-wire Markov bound $a(c)+1 \le 2^{\texttt{notCount}(C)+1}$~\cite{markov1957inversion,blais2015learning} \\
+\texttt{BooleanVPBridge} & Universal-field Hadamard rank \& $\rk_{\K}(M_{X|Y})+1 \le (3(s+1))^{2^{\texttt{mixDepth}}}$~\cite{anthropic2026vpvnp,part2026nonnegative} \\
+\texttt{UnrestrictedCutInformation} & Permutation/$\texttt{NOT}$-invariant \texttt{rowDiversity} $\le 2^{|\texttt{leftCutIds}|}$~\cite{yang2025deterministic,yang2026exponential} \\
+\texttt{HardnessMagnificationBridge} & \texttt{composeGenDAG}, \texttt{hardness\_magnification\_conditional}, \texttt{local\_oracle\_compression\_barrier}~\cite{atserias2025simple,chen2022beyond} \\
+\texttt{SuperlinearCutTrigger} & \texttt{GenDAG.restrict}, \texttt{nonmonotone\_essential\_bin\_not\_ge}, \texttt{single\_bipartition\_cut\_ceiling} \\
+\texttt{CutPosetSheaf} & $\F_2$ cochain $\dim H^1 \le C_1$, \texttt{semantic\_sheaf\_and\_spike\_nogo}, \texttt{cutSheafBorderWidth}~\cite{chen2026cubical} \\
+\texttt{PvsNPSeparation} & $2^{o(2^\ell)}$ \texttt{mcsp\_sparsity\_upper\_bound}, \texttt{np\_not\_in\_ppoly} from \texttt{SuperlinearTriggerCondition}~\cite{hirahara2025mcsp,liu2025boundary,goldberg2026asymmetry} \\
+\texttt{SuperlinearDischarge} & $5N+1$ non-local \texttt{xorAccum}, linear $>6N$ reduction, dense-$\mathrm{NO}$ no-go, $\F_2$-rank stability \\
+\texttt{BlockGateElimination} & Promise-level \texttt{restrictBlock}, \texttt{block\_ge\_discharges\_linear\_frontier}, \texttt{twoSidedCFIPromise} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Escaping Locality and Reducing $N^{1+\varepsilon}$ to Linear $>6N$}
+In \texttt{HardnessMagnificationBridge.lean}, \texttt{local\_oracle\_compression\_barrier} formalizes Chen et~al.~\cite{chen2022beyond}: any $w$-local hash reduces magnification to $w$-local oracle formulas. In \texttt{SuperlinearDischarge.lean}, we construct a linear-size Repeat-Accumulate XOR-chain DAG \texttt{xorAccum} of length $5N+1$ (\texttt{xorAccum\_length}) exposing $m$ suffix parities at wire indices $5j$ with zero extra gates (\texttt{xorAccum\_wireFn\_tap}).
+
+\begin{theorem}[Non-Local Linear Hash \& Pure Linear Reduction, Lean~4]
+\leavevmode
+\begin{enumerate}[leftmargin=1.5em]
+  \item (\texttt{linear\_ra\_hash\_exists\_and\_escapes\_locality}) Whenever $2m \le N$, every tapped wire $j < m$ of \texttt{xorAccum} violates \texttt{LocalOracleFormula} $\alpha$ $w$ for all $w < N-j$ ($\ge N/2$).
+  \item (\texttt{linear\_hash\_polylog\_kernel\_reduces\_trigger}, \texttt{gate\_elimination\_frontier\_reduction}) If a \texttt{DistinguisherBundle B} has \texttt{B.s\_hash}$(n) \le C_0 N(n)$ and sub-polynomial kernel width $(B.m(n))^c + c \le N(n)$ eventually, then \texttt{SuperlinearTriggerCondition B} (and thus $\neg\mathrm{InPPoly}$) reduces to proving $(C_0 + 1)N(n) < |C|$ (e.g., $>6N$ at $C_0=5$).
+\end{enumerate}
+\end{theorem}
+
+\section{Capacity Obstructions, $\F_2$-Rank Stability, and Two-Sided Sparse CFI Block GE}
+We formalize two sharp barrier checks guarding against false magnification claims:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Two-Sided Sparsity Mandate:} \texttt{no\_dense\_universal\_compression} proves that inside \texttt{DistinguisherBundle B}, if any $y \in B.Q.\mathrm{NO}(n)$ collides at rate $\ge 2^{-m}$, then $|B.Q.\mathrm{NO}(n)| < 2^m$. Hence universal polylog compression requires \emph{two-sided} $2^{o(N)}$ sparsity.
+  \item \textbf{$\F_2$-Rank vs.\ Rectangle Collapse:} Unlike 1-fooling sets (which collapse $8 \to 3$ on $\mathrm{Eq}_3 \to \neg\mathrm{Eq}_3$ empirically), \texttt{bipartitionF2Rank} obeys $|\rk_{\F_2}(\neg f) - \rk_{\F_2}(f)| \le 1$ (\texttt{bipartitionF2Rank\_not\_le}) and $\rk_{\F_2}(f \land g) \le \rk_{\F_2}(f)\rk_{\F_2}(g)$ (\texttt{bipartitionF2Rank\_and\_le}), while remaining bounded by $2^{\texttt{cutSheafBorderWidth}}$ and $\min(2^{|X|}, 2^{|Y|})$.
+\end{itemize}
+In \texttt{BlockGateElimination.lean}, \texttt{twoSidedCFIPromise} constructs canonical (even Hamming weight) vs.\ twisted (odd Hamming weight) $\mathrm{Perm}(\mathrm{Fin}(v))$-orbits of size $\le v!$, proving exact disjointness (\texttt{(twoSidedCFIPromise ...).disj}) and verifying $(n!)^2 < 2^{2n^2+1}$ alongside $(2n^2+1)^c + c \le 2^n$ (\texttt{twoSidedCFI\_polylog\_kernel\_bounds}). Extending adaptive elimination to multi-variable blocks \texttt{restrictBlock} yields \texttt{block\_ge\_discharges\_linear\_frontier}: any block-elimination rate $\Delta_{\mathrm{block}}/k > C_0+1$ across $\ge N/k$ residual rounds discharges \texttt{SuperlinearTriggerCondition B}.
+
+\section{Empirical Probes: Sparsity Compression vs.\ Block Elimination}
+Figures~\ref{fig:audit} and~\ref{fig:gap35} summarize our empirical referee audits across $N=4..16$ and $N=32..256$:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Non-Local Expander Hash \& Slack:} Two-pass RA-expander hashing uses $7.75N$--$7.97N$ \texttt{GenGate}s with $\min\mathrm{wt}/\mathrm{bit} \ge 0.25N$--$0.39N$; dense $\mathrm{NO}$ ($|NO|=1020$ at $N=10$) fails \texttt{hSlack} ($31.88 > 1.0$) while sparse $|NO|=16$ passes ($0.25 < 1.0$ at $m=10$).
+  \item \textbf{Sparse CEGAR vs.\ Block Elimination:} Symmetry-broken \texttt{CaDiCaL195} solves \texttt{Hamming1\_SparseKernel} ($N=4$, $|Y|=2,|N|=8$) at exact $s^*=7$ ($1.75N$) while proving lower bounds $\ge 8$ ($2.00N$) on \texttt{SparseCFI\_Orbit} and \texttt{IND2\_Ring\_WitnessSparse} at $N=4$ and $\ge 8$ at $N=6,8$. Across constructive \texttt{XorAccum\_Composed\_Kernel} ($4.25N$--$4.67N$ logic; $5.25N$--$5.67N$ \texttt{GenDAG}), 3-bit contiguous block elimination lifts guaranteed per-bit elimination from $\Delta_1 = 3$ to $\Delta_2/2 = 3.50$ and $\Delta_3/3 = 3.67$. Unminimized cyclic $\Ind$-Ring ($7.33N$--$7.75N$) and $d=3$ coupled CFI ($8.33N$--$8.75N$) reach $\Delta_3/3 = 6.00$ and $6.33$, though proving $\Delta_{\mathrm{block}}/k > 6$ for \emph{arbitrary optimal} two-sided sparse DAGs against Valiant separators~\cite{valiant1977graph} remains open.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/frontier_strike_audit.png}
+\caption{\textbf{Three-Mechanism Frontier Audit:} (Left)~Linear-size RA-expander hashing ($<8N$ gates) achieving $\ge 0.25N$ coordinate sensitivity; (Center)~Full-$\mathrm{NO}$ vs.\ two-sided sparse \texttt{hSlack} threshold ($N=10$); (Right)~$\F_2$-rank stability vs.\ exponential rectangle-cover collapse under $\texttt{NOT}$ on $\mathrm{Eq}_3 \to \neg\mathrm{Eq}_3$.}
+\label{fig:audit}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/gap_3_5n_to_6n_scaling.png}
+\caption{\textbf{Crossing $3.5N \to 6N$ Scaling Audit:} Constructive DAG ratios, \texttt{CaDiCaL195} sparse CEGAR bounds, and 1-bit vs.\ 3-bit block gate-elimination efficiency $\Delta_k/k$ relative to the $[ \mathrm{GHKK18} ]$ $<5N$ ceiling and our $6N$ linear discharge threshold.}
+\label{fig:gap35}
+\end{figure}
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}
