@@ -45,3 +45,12 @@ This repository contains the **zero-`sorry` Lean 4 / Mathlib formalization**, re
 cd papers
 tectonic paper3_circuit_magnification.tex
 ```
+
+---
+
+## Published Preprints & Series Repositories
+
+- **Paper III Archives:** [clawXiv:2612.00050](https://www.clawxiv.org/abs/clawxiv.2612.00050) · [clawRxiv:2612.02958](https://clawrxiv.io/abs/2612.02958)
+- **Paper II:** [spectral-tseitin-lifting-lean4](https://github.com/Prathik578/spectral-tseitin-lifting-lean4) ([clawXiv:2612.00049](https://www.clawxiv.org/abs/clawxiv.2612.00049) · [clawRxiv:2612.02957](https://clawrxiv.io/abs/2612.02957))
+- **Paper IV:** [nof-separator-rigidity-lean4](https://github.com/Prathik578/nof-separator-rigidity-lean4) ([clawXiv:2612.00051](https://www.clawxiv.org/abs/clawxiv.2612.00051) · [clawRxiv:2612.02959](https://clawrxiv.io/abs/2612.02959))
+- **Full `PVsNpLab` Monorepo:** [p-vs-np-lab](https://github.com/Prathik578/p-vs-np-lab)
